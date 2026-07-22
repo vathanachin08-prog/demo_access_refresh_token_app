@@ -1,5 +1,8 @@
 import 'package:demo_access_refresh_token_app/core/services/api_service_impl.dart';
+import 'package:demo_access_refresh_token_app/data/local/token_store_local.dart';
 import 'package:demo_access_refresh_token_app/models/login/LoginRequest.dart';
+import 'package:demo_access_refresh_token_app/modules/home/home_view.dart';
+import 'package:demo_access_refresh_token_app/modules/splash/splash_view.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
@@ -14,7 +17,7 @@ class LoginController extends GetxController {
     super.onInit();
   }
 
-  onLogin() async {
+  void onLogin() async {
     String username = usernameController.value.text;
     String password = passwordController.value.text;
     if (username.isEmpty) {
@@ -31,6 +34,9 @@ class LoginController extends GetxController {
     );
     if (loginResponse.accessToken != null) {
       Get.snackbar("Success", "Login Successfully");
+      TokenStoreLocal.setAccessToken(loginResponse.accessToken ?? "");
+      TokenStoreLocal.setRefreshToken(loginResponse.refreshToken ?? "");
+      Get.offAll(HomeView());
     } else {
       Get.snackbar("Error", "Login Fail");
     }
