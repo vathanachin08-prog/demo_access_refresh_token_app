@@ -1,124 +1,41 @@
-import 'package:demo_access_refresh_token_app/constants/constant_uri.dart';
-import 'package:demo_access_refresh_token_app/core/services/api_service.dart';
-import 'package:demo_access_refresh_token_app/data/local/token_store_local.dart';
-import 'package:demo_access_refresh_token_app/models/login/LoginRequest.dart';
-import 'package:demo_access_refresh_token_app/models/login/LoginResponse.dart';
-import 'package:demo_access_refresh_token_app/models/login/RefreshTokenRequest.dart';
-import 'package:demo_access_refresh_token_app/modules/login/login_view.dart';
-import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-// import 'package:http/http.dart' as httpClient;
-import 'package:dio/dio.dart';
+import '../../constants/constant_uri.dart';
+import '../../models/login/LoginRequest.dart';
+import '../../models/login/LoginResponse.dart';
+import '../network/dio_client.dart';   // <-- NEW import
+import 'api_service.dart';
 
 class ApiServiceImpl extends ApiService {
-  // var headers = {"Content-Type": "application/json"};
-  final Dio dio = Dio(
-    BaseOptions(
-      baseUrl: ConstantUri.baseUri,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    ),
-  );
+  // OLD: final Dio dio = Dio(BaseOptions(baseUrl: ..., headers: ...));
+  final _dio = DioClient().dio;   // <-- NEW: shared Dio instance with interceptor, not a fresh one per instance
+
   @override
   Future<LoginResponse> login({LoginRequest? body}) async {
-    // var url = Uri.parse(ConstantUri.login);
-    // var response = await dio.post(
-    //   "/api/oauth/token",
-    //   data: body?.toJson(),
-    // );
-    final response = await dio.post(
-      "/api/oauth/token",
+    final response = await _dio.post(
+      ConstantUri.loginPath,   // <-- NEW: uses relative path constant instead of "/api/oauth/token" hardcoded
       data: body?.toJson(),
     );
     if (response.statusCode == 200) {
-      // var loginResponse = LoginResponse.fromJson(jsonDecode(response.body));
-      // return loginResponse;
       return LoginResponse.fromJson(response.data);
     }
     return LoginResponse();
   }
 
-  @override
-  Future<LoginResponse> refreshToken(String token) async {
-    // var url = Uri.parse(ConstantUri.refreshToken);
-    // var refreshTokenBody = new RefreshTokenRequest(refreshToken: token);
-    // var response = await httpClient.post(
-    //   url,
-    //   body: jsonEncode(refreshTokenBody.toJson()),
-    //   headers: headers,
-    // );
-    final refreshTokenBody = RefreshTokenRequest(
-      refreshToken: token,
-    );
-
-    final response = await dio.post(
-      "/api/oauth/refresh",
-      data: refreshTokenBody.toJson(),
-    );
-    if (response.statusCode == 200) {
-      // var loginResponse = LoginResponse.fromJson(jsonDecode(response.body));
-      // return loginResponse;
-      return LoginResponse.fromJson(response.data);
-    }
-    return LoginResponse();
-  }
+  // OLD: refreshToken() method — REMOVED entirely, moved into DioClient
 
   @override
-  Future<dynamic> getApi(String url, {String? param}) async {
-    // dynamic responseBody;
-    // headers["Authorization"] = "Bearer ${TokenStoreLocal.getAccessToken()}";
-    // var response = await httpClient.get(Uri.parse(url), headers: headers);
-    final response = await dio.get(
-      url,
-      options: Options(
-        headers: {
-          "Authorization":
-          "Bearer ${TokenStoreLocal.getAccessToken()}",
-        },
-      ),
-    );
-    if (response.statusCode == 200) {
-      // responseBody = response.body;
-      return response.data;
-    } else if (response.statusCode == 401) {
-      // var refreshResponse = await refreshToken(TokenStoreLocal.getRefreshToken());
-      final refreshResponse = await refreshToken(
-        TokenStoreLocal.getRefreshToken(),
-      );
-
-      if (refreshResponse.accessToken == null) {
-        // Get.offAll(LoginView());
-        Get.offAll(() => const LoginView());
-        return null;
-      }
-      return await getApiRetry(url, param: param);
-      // else {
-      //   responseBody = await getApiRetry(url, param: param);
-      // }
-
-    }
-    return null;
-  }
-
-  // dynamic getApiRetry(String url, {String? param}) async {
-  //   headers["Authorization"] = "Bearer ${TokenStoreLocal.getAccessToken()}";
-  //   var response = await httpClient.get(Uri.parse(url), headers: headers);
-  //   return response.body;
-  // }
-  Future<dynamic> getApiRetry(
-      String url, {
-        String? param,
-      }) async {
-    final response = await dio.get(
-      url,
-      options: Options(
-        headers: {
-          "Authorization":
-          "Bearer ${TokenStoreLocal.getAccessToken()}",
-        },
-      ),
-    );
+  Future<dynamic> getApi(String url, {Map<String, dynamic>? params}) async {
+    // OLD: manually built Options(headers: {"Authorization": "Bearer ${TokenStoreLocal.getAccessToken()}"})
+    // OLD: manual "if (response.statusCode == 401) { refreshToken(...); getApiRetry(...) }" block
+    // NEW: none of that is here anymore — the interceptor in DioClient attaches
+    // the token and handles 401 + retry automatically, so this is just a plain GET.
+    final response = await _dio.get(url, queryParameters: params);
     return response.data;
   }
+
+  @override
+  Future<dynamic> postApi(String url, {dynamic body}) async {
+    final response = await _dio.post(url, data: body); // <-- NEW method (wasn't in original)
+  }
+
+// OLD: getApiRetry() method — REMOVED, no longer needed since interceptor retries internally
 }
