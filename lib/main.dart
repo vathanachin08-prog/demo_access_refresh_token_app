@@ -6,7 +6,11 @@ import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:device_preview/device_preview.dart';
 
+import 'routes/app_pages.dart';
+import 'routes/app_routes.dart';
+
 Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();// <-- NEW line
   await GetStorage.init();
   runApp(
     DevicePreview(
@@ -27,7 +31,9 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: SplashView(),
+      //home: SplashView(),
+      initialRoute: Routes.SPLASH,
+      getPages: AppPages.pages,
     );
   }
 }

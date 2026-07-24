@@ -2,12 +2,12 @@ import 'package:demo_access_refresh_token_app/modules/login/login_controller.dar
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class LoginView extends StatelessWidget {
+class LoginView extends GetView<LoginController> {
   const LoginView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    var controller = Get.put(LoginController());
+    //var controller = Get.put(LoginController());
     return Obx(() {
       return Scaffold(
         backgroundColor: Colors.white,
@@ -28,7 +28,8 @@ class LoginView extends StatelessWidget {
               TextField(
                 controller: controller.usernameController.value,
                 decoration: InputDecoration(
-                  hint: Text("Username"),
+                  //hint: Text("Username"),
+                  hintText: "Username",
                   enabledBorder: OutlineInputBorder(
                     borderSide: BorderSide(color: Colors.black),
                   ),
@@ -40,8 +41,9 @@ class LoginView extends StatelessWidget {
               SizedBox(height: 20),
               TextField(
                 controller: controller.passwordController.value,
+                obscureText: true,
                 decoration: InputDecoration(
-                  hint: Text("Password"),
+                  hintText: "Password",
                   enabledBorder: OutlineInputBorder(
                     borderSide: BorderSide(color: Colors.black),
                   ),
@@ -58,7 +60,7 @@ class LoginView extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.blueGrey,
-                    borderRadius: BorderRadius.all(Radius.circular(20)),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   padding: EdgeInsets.symmetric(vertical: 18),
                   width: double.infinity,
