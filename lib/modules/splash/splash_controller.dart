@@ -3,6 +3,8 @@ import 'package:demo_access_refresh_token_app/modules/home/home_view.dart';
 import 'package:demo_access_refresh_token_app/modules/login/login_view.dart';
 import 'package:get/get.dart';
 
+import '../../routes/app_routes.dart';
+
 class SplashController extends GetxController {
   var isLoading = false.obs;
 
@@ -16,9 +18,11 @@ class SplashController extends GetxController {
     isLoading.value = true;
     await Future.delayed(Duration(seconds: 2));
     if (TokenStoreLocal.getAccessToken().isNotEmpty) {
-      Get.offAll(HomeView());
+      // Get.offAll(HomeView());
+      Get.offAllNamed(Routes.HOME);
     } else {
-      Get.offAll(LoginView());
+      // Get.offAll(LoginView());
+      Get.offAllNamed(Routes.LOGIN);
     }
     isLoading.value = false;
   }
