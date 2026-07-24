@@ -1,5 +1,6 @@
 class ConstantUri{
-  static const baseUri = "http://192.168.110.44:30033";
-  static const login = "$baseUri/api/oauth/token";
-  static const refreshToken = "$baseUri/api/oauth/refresh";
+  static const baseUri = "http://192.168.110.43:30033";
+  static const loginPath = "/api/oauth/token";
+  static const refreshTokenPath = "/api/oauth/refresh";
+  static const postListPath = "/api/app/post";
 }

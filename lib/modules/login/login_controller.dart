@@ -1,21 +1,20 @@
+import 'package:demo_access_refresh_token_app/core/services/api_service.dart';
 import 'package:demo_access_refresh_token_app/core/services/api_service_impl.dart';
 import 'package:demo_access_refresh_token_app/data/local/token_store_local.dart';
 import 'package:demo_access_refresh_token_app/models/login/LoginRequest.dart';
 import 'package:demo_access_refresh_token_app/modules/home/home_view.dart';
 import 'package:demo_access_refresh_token_app/modules/splash/splash_view.dart';
+import 'package:demo_access_refresh_token_app/routes/app_routes.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
 class LoginController extends GetxController {
-  var apiService = ApiServiceImpl();
+  //var apiService = ApiServiceImpl();
+  final ApiService _apiService = Get.find<ApiService>();
   var usernameController = TextEditingController().obs;
   var passwordController = TextEditingController().obs;
   var isLoading = false.obs;
-  @override
-  void onInit() {
-    // TODO: implement onInit
-    super.onInit();
-  }
+
 
   void onLogin() async {
     String username = usernameController.value.text;
@@ -29,17 +28,24 @@ class LoginController extends GetxController {
       return;
     }
     isLoading.value = true;
-    var loginResponse = await apiService.login(
+    var loginResponse = await _apiService.login(
       body: LoginRequest(phoneNumber: username, password: password),
     );
     if (loginResponse.accessToken != null) {
       Get.snackbar("Success", "Login Successfully");
       TokenStoreLocal.setAccessToken(loginResponse.accessToken ?? "");
       TokenStoreLocal.setRefreshToken(loginResponse.refreshToken ?? "");
-      Get.offAll(HomeView());
+      //Get.offAll(HomeView());
+      Get.offAllNamed(Routes.HOME);
     } else {
       Get.snackbar("Error", "Login Fail");
     }
     isLoading.value = false;
+  }
+  @override
+  void onClose() {
+    usernameController.value.dispose();
+    passwordController.value.dispose();
+    super.onClose();
   }
 }
